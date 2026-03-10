@@ -10,11 +10,13 @@ class ScoreEngine:
         CI and Tests are weighted heavier than documentation.
         """
         weights = {
-            "ci": 30,
-            "tests": 30,
-            "lint": 20,
+            "ci": 25,
+            "tests": 25,
+            "lint": 15,
             "license": 10,
-            "docs": 10
+            "docs": 10,
+            "docker": 10,
+            "release": 5
         }
 
         total_weight = sum(weights.values())

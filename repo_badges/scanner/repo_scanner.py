@@ -49,7 +49,9 @@ class RepoScanner:
                 if file_path.suffix == ".py": ctx.languages.add("python")
                 if file_path.name == "package.json": ctx.languages.add("javascript")
                 if file_path.name == "pom.xml": ctx.languages.add("java")
-                if file_path.name == "Dockerview": ctx.docker = True
+                if file_path.name == "Dockerfile": ctx.docker = True
                 if "LICENSE" in file_path.name.upper(): ctx.license = file_path.name
+                if "release" in file_path.name.lower() or file_path.suffix in [".yml", ".yaml"] and "release" in file_path.name:
+                    ctx.tools.add("release-automation")
 
         return ctx

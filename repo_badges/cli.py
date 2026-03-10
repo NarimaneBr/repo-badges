@@ -3,8 +3,8 @@ from pathlib import Path
 from typing import Optional
 from repo_badges.scanner.repo_scanner import RepoScanner
 from repo_badges.detectors.detectors import (
-    CIDetector, TestDetector, LintDetector, LicenseDetector, DocsDetector,
-    CIRule, TestRule, LicenseRule, DocsRule
+    CIDetector, TestDetector, LintDetector, LicenseDetector, DocsDetector, ReleaseDetector,
+    CIRule, TestRule, LicenseRule, DocsRule, DockerRule, ReleaseRule
 )
 from repo_badges.reporters.reporters import ConsoleReporter, JSONReporter
 from repo_badges.readme.readme_updater import BadgeGenerator, ReadmeUpdater
@@ -30,12 +30,12 @@ def analyze(
     scanner = RepoScanner(path)
     ctx = scanner.scan()
 
-    detectors = [CIDetector(), TestDetector(), LintDetector(), LicenseDetector(), DocsDetector()]
+    detectors = [CIDetector(), TestDetector(), LintDetector(), LicenseDetector(), DocsDetector(), ReleaseDetector()]
     for d in detectors:
         d.detect(ctx)
 
     # 2. Evaluate Rules
-    rules = [CIRule(), TestRule(), LicenseRule(), DocsRule()]
+    rules = [CIRule(), TestRule(), LicenseRule(), DocsRule(), DockerRule(), ReleaseRule()]
     badges = [r.evaluate(ctx) for r in rules]
 
     score = ScoreEngine().calculate_score(badges)

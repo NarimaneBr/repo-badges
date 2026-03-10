@@ -44,6 +44,14 @@ class DocsDetector(ProjectDetector):
         if ctx.has_directory("docs") or ctx.has_file("README.md") or ctx.has_directory("doc"):
             ctx.docs = True
 
+class ReleaseDetector(ProjectDetector):
+    def detect(self, ctx: ProjectContext):
+        if "release-automation" in ctx.tools:
+            # Already picked up, but can add detailed checks
+            pass
+        if ctx.has_file(".releaserc") or ctx.has_file(".releaserc.json"):
+             ctx.tools.add("semantic-release")
+
 # Concrete Rules
 class CIRule(BadgeRule):
     @property
@@ -112,6 +120,42 @@ class DocsRule(BadgeRule):
             name=self.name,
             label="docs",
             message="present" if earned else "missing",
+            color="brightgreen" if earned else "red",
+            earned=earned,
+            description=self.description
+        )
+
+class DockerRule(BadgeRule):
+    @property
+    def name(self) -> str: return "docker"
+
+    @property
+    def description(self) -> str: return "Dockerized"
+
+    def evaluate(self, ctx: ProjectContext) -> BadgeInfo:
+        earned = ctx.docker
+        return BadgeInfo(
+            name=self.name,
+            label="docker",
+            message="containerized" if earned else "missing",
+            color="blue" if earned else "red",
+            earned=earned,
+            description=self.description
+        )
+
+class ReleaseRule(BadgeRule):
+    @property
+    def name(self) -> str: return "release"
+
+    @property
+    def description(self) -> str: return "Release automation"
+
+    def evaluate(self, ctx: ProjectContext) -> BadgeInfo:
+        earned = "release-automation" in ctx.tools or "semantic-release" in ctx.tools
+        return BadgeInfo(
+            name=self.name,
+            label="release",
+            message="automated" if earned else "missing",
             color="brightgreen" if earned else "red",
             earned=earned,
             description=self.description
